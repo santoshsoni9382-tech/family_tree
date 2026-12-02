@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Tree | परिवार वृक्ष</title>
+<style>
+:root{--green:#246b45;--leaf:#dff2df;--ink:#20352a;--paper:#f7fbf6;--gold:#c48b32}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,#174d35,#397d4d);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(22px,4vw,32px)}header p{margin:6px 0 0;opacity:.9}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#e8f1e8;color:#24573a;border:1px solid #c8ddca}
+button.danger{background:#a83c36}.wrap{max-width:1200px;margin:auto;padding:22px}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.panel{background:#fff;border:1px solid #dce9dc;border-radius:16px;padding:18px;box-shadow:0 4px 18px #173d2010}
+h2{font-size:19px;margin:0 0 14px;color:#24573a}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,select{width:100%;padding:10px;border:1px solid #cbd9cc;border-radius:9px;background:#fff;font:inherit}
+input[type=file]{padding:7px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hint{font-size:12px;color:#65766a;line-height:1.5}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px}
+#treeArea{min-height:420px;overflow:auto;background:radial-gradient(ellipse at center,#f4fbf0,#fff 70%);border:1px solid #dce9dc;border-radius:16px;padding:24px 12px}
+.tree{display:flex;flex-direction:column;align-items:center;min-width:max-content;padding:10px 22px 30px}
+.level{display:flex;justify-content:center;align-items:flex-start;gap:22px;position:relative;padding:18px 8px 8px}
+.level:not(:first-child):before{content:"";position:absolute;top:0;left:50%;height:18px;border-left:2px solid #9bbd9e}
+.branch{display:flex;flex-direction:column;align-items:center;position:relative}
+.branch:before{content:"";height:16px;border-left:2px solid #9bbd9e}
+.level:first-child .branch:before{display:none}
+.member{width:150px;min-height:170px;border:2px solid #a7c9a6;background:linear-gradient(160deg,#fff,#eff9ed);border-radius:80px 80px 22px 22px;padding:12px 9px 10px;text-align:center;box-shadow:0 5px 12px #244b2812;position:relative}
+.member:after{content:"";position:absolute;bottom:-7px;left:50%;width:12px;height:12px;background:#d7edd4;border-right:2px solid #a7c9a6;border-bottom:2px solid #a7c9a6;transform:translateX(-50%) rotate(45deg)}
+.avatar{width:62px;height:62px;border-radius:50%;object-fit:cover;background:#dcebd9;border:3px solid #fff;box-shadow:0 0 0 1px #9fbe9e}
+.member strong{display:block;margin-top:7px;font-size:14px;overflow-wrap:anywhere}
+.member small{display:block;color:#58715d;margin-top:4px;font-size:11px}
+.member .mini{font-size:11px;padding:5px 7px;margin-top:8px}
+.empty{text-align:center;padding:70px 20px;color:#6b7c6e}
+footer{text-align:center;padding:18px;color:#748176;font-size:12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#203c2b;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:5}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.wrap{padding:14px}#treeArea{min-height:300px}}
+@media print{header,.formPanel,.toolbar,footer,#toast{display:none!important}.wrap{max-width:none;padding:0}.layout{display:block}.panel{border:0;box-shadow:none}#treeArea{border:0;overflow:visible}.tree{transform:scale(.9);transform-origin:top center}}
+</style>
+</head>
+<body>
+<header><div><h1>🌳 Family Tree | परिवार वृक्ष</h1><p id="tagline">Build and preserve your family story</p></div><button class="secondary" id="langBtn" onclick="toggleLang()">हिंदी</button></header>
+<div class="wrap">
+<div class="layout">
+<section class="panel formPanel">
+<h2 id="formTitle">Add family member</h2>
+<form id="memberForm">
+<label id="nameLabel">Full name *</label><input id="name" required maxlength="70" placeholder="e.g. Ramesh Soni">
+<label id="relationLabel">Relationship / भूमिका</label>
+<select id="relation"><option value="Grandparent">Grandparent / दादा-दादी, नाना-नानी</option><option value="Parent">Parent / माता-पिता</option><option value="Uncle/Aunt">Uncle / Aunt / चाचा-चाची, मामा-मामी</option><option value="Self">Self / स्वयं</option><option value="Spouse">Spouse / पति-पत्नी</option><option value="Child">Child / बेटा-बेटी</option><option value="Sibling">Sibling / भाई-बहन</option><option value="Other">Other / अन्य</option></select>
+<label id="parentLabel">Connect under (parent)</label><select id="parent"><option value="">— Root / सबसे ऊपर —</option></select>
+<label id="birthLabel">Birth year (optional)</label><input id="birth" type="number" min="1800" max="2200" placeholder="e.g. 1965">
+<label id="photoLabel">Photo (optional)</label><input id="photo" type="file" accept="image/*">
+<div class="actions"><button type="submit" id="saveBtn">Add member</button><button type="button" class="secondary" onclick="resetForm()" id="clearBtn">Clear</button></div>
+<p class="hint" id="formHint">Tip: Add the oldest generation first, then connect children under their parent. Photos and family data stay in this browser on this device.</p>
+</form>
+<hr style="border:0;border-top:1px solid #e4eee4;margin:18px 0">
+<h2 id="manageTitle">Manage data</h2>
+<div class="actions"><button class="secondary" onclick="exportData()" id="backupBtn">Export backup</button><button class="secondary" onclick="document.getElementById('importFile').click()" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div>
+<p class="hint" id="privacyHint">Local storage only. Export a backup regularly before clearing browser data.</p>
+</section>
+<section class="panel">
+<div class="toolbar"><div><h2 style="margin:0" id="treeTitle">Your family tree</h2><div class="hint" id="count">0 members</div></div><div class="actions" style="margin:0"><button class="secondary" onclick="downloadPNG()" id="pngBtn">Download Image</button><button onclick="window.print()" id="pdfBtn">Print / Save PDF</button></div></div>
+<div id="treeArea"><div class="empty" id="empty">🌱<br><b>Your family tree will grow here.</b><br>Add your first family member to begin.</div></div>
+</section>
+</div></div>
+<footer>Family Tree Maker • Your information is stored locally in this browser.</footer><div id="toast"></div>
+<script>
+const KEY='familyTreeLocal_v1';let members=[];let lang='en';let editing=null;
+const words={
+en:{tag:'Build and preserve your family story',form:'Add family member',name:'Full name *',relation:'Relationship / role',parent:'Connect under (parent)',birth:'Birth year (optional)',photo:'Photo (optional)',add:'Add member',update:'Update member',clear:'Clear',hint:'Tip: Add the oldest generation first, then connect children under their parent. Photos and family data stay in this browser on this device.',manage:'Manage data',backup:'Export backup',import:'Import backup',privacy:'Local storage only. Export a backup regularly before clearing browser data.',tree:'Your family tree',empty:'Your family tree will grow here.',empty2:'Add your first family member to begin.',member:'members',root:'— Root / top level —',saved:'Member saved',deleted:'Member deleted',confirm:'Delete this member and all descendants?',need:'Please enter a name.',imported:'Backup imported',backupDone:'Backup downloaded',noMembers:'No family members yet.',relationNames:{Grandparent:'Grandparent',Parent:'Parent', 'Uncle/Aunt':'Uncle / Aunt',Self:'Self',Spouse:'Spouse',Child:'Child',Sibling:'Sibling',Other:'Other'}},
+hi:{tag:'अपने परिवार की कहानी संजोएँ',form:'परिवार का सदस्य जोड़ें',name:'पूरा नाम *',relation:'रिश्ता / भूमिका',parent:'किसके नीचे जोड़ें (माता/पिता)',birth:'जन्म वर्ष (वैकल्पिक)',photo:'फोटो (वैकल्पिक)',add:'सदस्य जोड़ें',update:'जानकारी अपडेट करें',clear:'साफ करें',hint:'सुझाव: सबसे पहले पुरानी पीढ़ी जोड़ें, फिर बच्चों को उनके माता-पिता के नीचे जोड़ें। फोटो और डेटा इसी डिवाइस के ब्राउज़र में सुरक्षित रहेंगे।',manage:'डेटा प्रबंधन',backup:'बैकअप डाउनलोड',import:'बैकअप इम्पोर्ट',privacy:'डेटा केवल आपके ब्राउज़र में सेव होता है। ब्राउज़र डेटा साफ करने से पहले बैकअप लें।',tree:'आपका परिवार वृक्ष',empty:'आपका परिवार वृक्ष यहाँ बनेगा।',empty2:'शुरू करने के लिए पहला सदस्य जोड़ें।',member:'सदस्य',root:'— सबसे ऊपर / मूल सदस्य —',saved:'सदस्य सेव हो गया',deleted:'सदस्य हटा दिया गया',confirm:'क्या इस सदस्य और इसके सभी वंशजों को हटाना चाहते हैं?',need:'कृपया नाम लिखें।',imported:'बैकअप इम्पोर्ट हो गया',backupDone:'बैकअप डाउनलोड हो गया',noMembers:'अभी कोई सदस्य नहीं है।',relationNames:{Grandparent:'दादा-दादी / नाना-नानी',Parent:'माता-पिता','Uncle/Aunt':'चाचा-चाची / मामा-मामी',Self:'स्वयं',Spouse:'पति / पत्नी',Child:'बेटा / बेटी',Sibling:'भाई / बहन',Other:'अन्य'}}
+};
+function t(k){return words[lang][k]}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(members))}catch(e){alert('Storage is full. Please use smaller photos or export a backup.');}}
+function load(){try{members=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){members=[]}render();populateParents()}
+function toast(s){let el=document.getElementById('toast');el.textContent=s;el.style.display='block';setTimeout(()=>el.style.display='none',2200)}
+function toggleLang(){lang=lang==='en'?'hi':'en';document.documentElement.lang=lang;document.getElementById('langBtn').textContent=lang==='en'?'हिंदी':'English';['tagline','formTitle','nameLabel','relationLabel','parentLabel','birthLabel','photoLabel','clearBtn','formHint','manageTitle','backupBtn','importBtn','privacyHint','treeTitle','pngBtn','pdfBtn'].forEach((id,i)=>{let map={tagline:'tag',formTitle:'form',nameLabel:'name',relationLabel:'relation',parentLabel:'parent',birthLabel:'birth',photoLabel:'photo',clearBtn:'clear',formHint:'hint',manageTitle:'manage',backupBtn:'backup',importBtn:'import',privacyHint:'privacy',treeTitle:'tree',pngBtn:'pngBtn',pdfBtn:'pdfBtn'};if(map[id]&&words[lang][map[id]])document.getElementById(id).textContent=words[lang][map[id]]});document.getElementById('saveBtn').textContent=editing?t('update'):t('add');render();populateParents()}
+function resetForm(){editing=null;document.getElementById('memberForm').reset();document.getElementById('saveBtn').textContent=t('add');document.getElementById('formTitle').textContent=t('form')}
+function compressImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve('');let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas'),max=420,scale=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.72))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
+document.getElementById('memberForm').addEventListener('submit',async e=>{e.preventDefault();let name=document.getElementById('name').value.trim();if(!name){toast(t('need'));return}let id=editing||('m'+Date.now()+Math.random().toString(16).slice(2,6));let file=document.getElementById('photo').files[0];let old=members.find(x=>x.id===id);let photo=file?await compressImage(file):(old?.photo||'');let item={id,name,relation:document.getElementById('relation').value,parent:document.getElementById('parent').value||null,birth:document.getElementById('birth').value,photo};if(item.parent===id)item.parent=null;if(old)members=members.map(x=>x.id===id?item:x);else members.push(item);persist();resetForm();render();populateParents();toast(t('saved'))});
+function populateParents(){let s=document.getElementById('parent'),v=s.value;s.innerHTML='<option value="">'+t('root')+'</option>';members.forEach(m=>{if(m.id!==editing){let o=document.createElement('option');o.value=m.id;o.textContent=m.name;s.appendChild(o)}});s.value=v}
+function descendants(id){let out=[];function walk(p){members.filter(x=>x.parent===p).forEach(x=>{out.push(x.id);walk(x.id)})}walk(id);return out}
+function editMember(id){let m=members.find(x=>x.id===id);if(!m)return;editing=id;document.getElementById('name').value=m.name;document.getElementById('relation').value=m.relation;populateParents();document.getElementById('parent').value=m.parent||'';document.getElementById('birth').value=m.birth||'';document.getElementById('saveBtn').textContent=t('update');document.getElementById('formTitle').textContent=t('update');document.querySelector('.formPanel').scrollIntoView({behavior:'smooth'})}
+function deleteMember(id){if(!confirm(t('confirm')))return;let ids=[id,...descendants(id)];members=members.filter(x=>!ids.includes(x.id));persist();render();populateParents();toast(t('deleted'))}
+function render(){let area=document.getElementById('treeArea');document.getElementById('count').textContent=members.length+' '+t('member');if(!members.length){area.innerHTML='<div class="empty">🌱<br><b>'+t('empty')+'</b><br>'+t('empty2')+'</div>';return}
+let roots=members.filter(m=>!m.parent||!members.some(p=>p.id===m.parent));let tree=document.createElement('div');tree.className='tree';
+function level(nodes,depth){let row=document.createElement('div');row.className='level';nodes.forEach(m=>{let branch=document.createElement('div');branch.className='branch';let card=document.createElement('div');card.className='member';let img=document.createElement('img');img.className='avatar';img.alt='';img.src=m.photo||'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#dcebd9"/><circle cx="40" cy="29" r="14" fill="#83a985"/><path d="M14 76c2-19 13-28 26-28s24 9 26 28" fill="#83a985"/></svg>');let strong=document.createElement('strong');strong.textContent=m.name;let small=document.createElement('small');small.textContent=(words[lang].relationNames[m.relation]||m.relation)+(m.birth?' • '+m.birth:'');let actions=document.createElement('div');let eb=document.createElement('button');eb.className='mini secondary';eb.textContent=lang==='hi'?'बदलें':'Edit';eb.onclick=()=>editMember(m.id);let db=document.createElement('button');db.className='mini danger';db.textContent=lang==='hi'?'हटाएँ':'Delete';db.onclick=()=>deleteMember(m.id);actions.append(eb,db);card.append(img,strong,small,actions);branch.append(card);row.append(branch);let kids=members.filter(x=>x.parent===m.id);if(kids.length)branch.append(level(kids,depth+1))});return row}
+roots.forEach(r=>tree.append(level([r],0)));area.innerHTML='';area.append(tree)}
+function exportData(){let blob=new Blob([JSON.stringify(members,null,2)],{type:'application/json'});downloadBlob(blob,'family-tree-backup.json');toast(t('backupDone'))}
+function downloadBlob(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('importFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;members=x;persist();render();populateParents();toast(t('imported'))}catch(err){alert('Invalid backup file')}e.target.value=''};r.readAsText(f)});
+async function downloadPNG(){if(!members.length){toast(t('noMembers'));return}let rows=[];let roots=members.filter(m=>!m.parent||!members.some(p=>p.id===m.parent));function walk(list,d){rows[d]=rows[d]||[];list.forEach(m=>{rows[d].push(m);walk(members.filter(x=>x.parent===m.id),d+1)})}walk(roots,0);let max=Math.max(...rows.map(x=>x.length)),w=Math.max(900,max*190+80),h=rows.length*230+70,c=document.createElement('canvas');c.width=w;c.height=h;let ctx=c.getContext('2d');ctx.fillStyle='#f7fbf6';ctx.fillRect(0,0,w,h);ctx.textAlign='center';ctx.fillStyle='#24573a';ctx.font='bold 28px Arial';ctx.fillText(lang==='hi'?'मेरा परिवार वृक्ष':'My Family Tree',w/2,40);
+let pos={};rows.forEach((list,d)=>{let gap=w/(list.length+1);list.forEach((m,i)=>{let x=gap*(i+1),y=100+d*220;pos[m.id]={x,y};if(m.parent&&pos[m.parent]){ctx.strokeStyle='#91b795';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pos[m.parent].x,pos[m.parent].y+100);ctx.lineTo(x,y-15);ctx.stroke()}ctx.fillStyle='#e8f5e5';ctx.strokeStyle='#85ad86';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-75,y-10,150,150,28);ctx.fill();ctx.stroke();if(m.photo){let im=new Image();im.onload=()=>{ctx.save();ctx.beginPath();ctx.arc(x,y+30,29,0,Math.PI*2);ctx.clip();ctx.drawImage(im,x-29,y+1,58,58);ctx.restore();ctx.fillStyle='#20352a';ctx.font='bold 16px Arial';ctx.fillText(m.name.slice(0,20),x,y+88);ctx.font='12px Arial';ctx.fillText(words[lang].relationNames[m.relation]||m.relation,x,y+110);};im.src=m.photo}else{ctx.fillStyle='#7da37d';ctx.beginPath();ctx.arc(x,y+30,29,0,Math.PI*2);ctx.fill();ctx.fillStyle='#20352a';ctx.font='bold 16px Arial';ctx.fillText(m.name.slice(0,20),x,y+88);ctx.font='12px Arial';ctx.fillText(words[lang].relationNames[m.relation]||m.relation,x,y+110)}})});setTimeout(()=>c.toBlob(b=>downloadBlob(b,'family-tree.png')),500)}
+load();
+</script>
+</body></html>
